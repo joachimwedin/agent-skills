@@ -1,7 +1,6 @@
 ---
 name: pr-summary
 description: Generate a PR description (overview, changes, per-file table) from the current branch's diff against the repo's default branch.
-disable-model-invocation: true
 ---
 
 Generate a pull request summary for the current branch, in raw markdown, printed directly in the response. Never write it to a file.
