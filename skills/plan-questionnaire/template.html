@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.13 0.01 150);
+  --text:oklch(0.94 0.006 145);
+  --sec:oklch(0.7 0.01 150);
+  --muted:oklch(0.6 0.06 150);
+  --accent:oklch(0.78 0.13 150);
+  --hover:oklch(0.17 0.006 150);
+  --sel:oklch(0.19 0.012 150);
+  --border:oklch(0.3 0.004 150);
+  --rule:oklch(0.26 0.005 145);
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --gutter:clamp(16px,4vw,40px);
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea::placeholder{color:oklch(0.55 0.005 145)}
+
+.shell{min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px var(--gutter);border-bottom:1px solid var(--rule)}
+header .name{font-weight:600;font-size:15px}
+header .sub{font-size:13px;color:oklch(0.72 0.005 145)}
+.col{width:100%;max-width:860px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+
+#progress{padding-top:18px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#progress .count{font-family:var(--mono);font-size:28px;font-weight:500;line-height:1}
+#progress .count span{color:oklch(0.5 0.006 145)}
+#progress .lbl{font-size:13px;color:oklch(0.72 0.005 145)}
+#progress .pend{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:20px;white-space:nowrap;color:oklch(0.8 0.006 145);border:1px dashed oklch(0.4 0.005 145)}
+
+main{flex:1;padding-top:28px;padding-bottom:120px}
+.stack{display:flex;flex-direction:column;gap:18px;font-family:var(--mono)}
+.follow{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px}
+.follow:empty{display:none}
+.follow button{padding:0;font-size:12.5px;color:var(--muted);background:none;border:none;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:oklch(0.36 0.04 150)}
+h1{margin:0;font-family:var(--sans);font-size:clamp(21px,2.8vw,25px);line-height:1.35;font-weight:500;letter-spacing:-0.01em;text-wrap:pretty;overflow-wrap:anywhere}
+h1.long{font-size:clamp(18px,2.2vw,21px);line-height:1.45}
+.note{margin:0;font-size:13px;line-height:1.6;color:oklch(0.62 0.03 150);text-wrap:pretty}
+
+.opts{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start;text-align:left;width:100%;padding:10px 12px;border-radius:6px;background:transparent;border:none}
+.opt:hover{background:var(--hover)}
+.opt[aria-checked="true"]{background:var(--sel)}
+.opt .k{color:var(--accent)}
+.opt .body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.opt .title{overflow-wrap:anywhere}
+.desc{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--sec);text-wrap:pretty}
+.sug{font-size:12.5px;line-height:1.55;color:var(--accent);text-wrap:pretty}
+
+.own{display:flex;gap:10px;align-items:flex-start;min-height:96px;padding:12px 14px;border-radius:6px;border:1px solid var(--border)}
+.own.sel{border-color:oklch(0.65 0.11 150)}
+.own .gt{color:var(--accent);font-size:14px;line-height:1.5}
+.own textarea{flex:1;resize:vertical;min-height:70px;padding:0;font-family:var(--mono);font-size:14px;line-height:1.5;color:var(--text);background:transparent;border:none;outline:none}
+.own textarea:focus-visible{outline:none}
+.own:has(textarea:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+.rows{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:start;text-align:left;width:100%;padding:10px 12px;border-radius:6px;background:transparent;border:none}
+.row:hover{background:var(--hover)}
+.row .id{color:var(--accent)}
+.row .body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.row .ans{overflow-wrap:anywhere;text-wrap:pretty}
+.row .ans.open{color:oklch(0.62 0.005 145)}
+.row .q{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--sec);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .edit{font-size:12.5px;color:var(--muted)}
+.warn{margin:0;padding:0 12px;font-size:12.5px;line-height:1.55;color:var(--accent)}
+.copy{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:12px 14px;border-radius:6px;font-size:14px;text-align:left;background:transparent;border:1px solid var(--border)}
+.copy:hover{background:var(--hover)}
+.copy .p{color:var(--accent)}
+.copy .caret{display:inline-block;width:1.5px;height:15px;margin-left:-6px;background:oklch(0.55 0.01 150)}
+.copy .hint{margin-left:auto;font-size:12px;color:oklch(0.55 0.02 150)}
+.copy .hint.ok{color:var(--accent)}
+
+__BG_CSS__
+footer{position:fixed;left:0;right:0;bottom:0;padding:12px var(--gutter);background:oklch(0.13 0.01 150 / 0.94);backdrop-filter:blur(8px);border-top:1px solid var(--rule)}
+footer[hidden]{display:none}
+footer .in{max-width:780px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+footer .keys{font-size:12px;color:oklch(0.6 0.005 145);font-family:var(--mono);text-align:center}
+footer button{white-space:nowrap;flex:none;min-height:44px;font-size:14px;padding:10px 16px;border-radius:8px}
+footer .back{color:oklch(0.86 0.005 145);background:transparent;border:1px solid oklch(0.34 0.005 145)}
+footer .back:disabled{opacity:.4;cursor:default}
+footer .next{font-weight:600;padding:10px 18px;color:oklch(0.17 0.005 145);background:oklch(0.95 0.005 145);border:none}
+@media (max-width:640px){footer .keys{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><span class="name" id="plan-name"></span><span class="sub">Questions before the spec</span></header>
+  <div class="col" id="progress"></div>
+  <main class="col" id="main"></main>
+  <footer id="footer"><div class="in"></div></footer>
+</div>
+__BG_HLJS__
+<script>
+const DATA = __DATA__;
+const STORE = 'plan-questionnaire-__HASH__';
+
+const strip = s => String(s || '').replace(/`/g, '');
+const esc = s => strip(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+__BG_HEAD__
+const letter = i => String.fromCharCode(65 + i);
+
+const Qs = DATA.questions.map(q => {
+  const yesNo = !q.options || !q.options.length;
+  const options = yesNo
+    ? [{ key: 'A', title: 'Yes', text: '' }, { key: 'B', title: 'No', text: '' }]
+    : q.options.map((o, i) => ({ key: letter(i), title: o.title, text: o.text }));
+  const rec = q.recommended || {};
+  return { id: q.id, condition: q.condition || 'always', question: q.question, options, sug: rec.option || null, reason: rec.reason || '', bg: normBg(q.background) };
+});
+const byId = {};
+Qs.forEach(q => byId[q.id] = q);
+
+// ---- conditions -------------------------------------------------------
+function parse(c) {
+  if (!c || c.trim() === 'always') return null;
+  return c.split(/\s+or\s+/).map(cj => cj.split(/\s+and\s+/).map(t => {
+    const m = t.match(/(Q\d+)\s*=\s*([A-Z])/);
+    return { q: m[1], k: m[2] };
+  }));
+}
+function refs(q) {
+  const p = parse(q.condition), out = [];
+  if (p) p.forEach(cj => cj.forEach(t => { if (!out.some(o => o.q === t.q && o.k === t.k)) out.push(t); }));
+  return out;
+}
+// A custom (own-words) answer never satisfies a condition.
+function isAnswered(a) { return !!a && !!a.choice && (a.choice !== 'custom' || !!(a.custom || '').trim()); }
+// 'visible' | 'pending' (waits on an unanswered question) | 'hidden'
+function evaluate() {
+  const st = {};
+  const get = id => {
+    if (st[id]) return st[id];
+    const p = parse(byId[id].condition);
+    if (!p) return (st[id] = 'visible');
+    const term = t => {
+      const s = get(t.q);
+      if (s === 'hidden') return false;
+      if (s === 'pending') return null;
+      const a = ans[t.q];
+      if (!isAnswered(a)) return null;
+      return a.choice === t.k;
+    };
+    let yes = false, unknown = false;
+    for (const cj of p) {
+      let ok = true, cu = false;
+      for (const t of cj) { const v = term(t); if (v === false) { ok = false; break; } if (v === null) cu = true; }
+      if (ok && !cu) { yes = true; break; }
+      if (ok && cu) unknown = true;
+    }
+    return (st[id] = yes ? 'visible' : unknown ? 'pending' : 'hidden');
+  };
+  Qs.forEach(q => get(q.id));
+  return st;
+}
+function stats() {
+  const st = evaluate();
+  const vis = Qs.filter(q => st[q.id] === 'visible');
+  return {
+    st, vis, total: vis.length,
+    answered: vis.filter(q => isAnswered(ans[q.id])).length,
+    pending: Qs.filter(q => st[q.id] === 'pending').length,
+  };
+}
+const optTitle = (q, k) => { const o = q.options.find(o => o.key === k); return o ? o.title : k; };
+const differs = (q, a) => a.choice !== q.sug;
+
+// ---- state ------------------------------------------------------------
+let ans = {}, cur = null, copied = false, copyTimer = null, opened = {}, view = 'question', fileFilter = 'all';
+try { const s = JSON.parse(localStorage.getItem(STORE)) || {}; ans = s.ans || {}; cur = s.cur || null; opened = s.opened || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ ans, cur, opened })); } catch (e) {} };
+
+function curId() {
+  const S = stats();
+  if (cur === 'review') return cur;
+  if (byId[cur]) return S.st[cur] === 'visible' ? cur : S.vis[0].id;
+  return cur === null ? S.vis[0].id : 'review';
+}
+const seq = () => [...stats().vis.map(q => q.id), 'review'];
+
+function go(id) { cur = id; copied = false; view = 'question'; fileFilter = 'all'; renderAll(); window.scrollTo(0, 0); persist(); }
+function step(d) {
+  const s = seq(), i = s.indexOf(curId());
+  go(s[Math.max(0, Math.min(s.length - 1, i + d))]);
+}
+function setAnswer(patch) {
+  const id = curId();
+  ans[id] = Object.assign({}, ans[id], patch);
+  afterAnswer();
+}
+function afterAnswer() { syncSelection(); renderProgress(); renderFooter(); persist(); }
+
+// ---- clipboard text ---------------------------------------------------
+function buildText() {
+  const S = stats();
+  const lines = ['Answers: ' + strip(DATA.title), ''];
+  const open = [];
+  S.vis.forEach(q => {
+    const a = ans[q.id];
+    if (!isAnswered(a)) { open.push(q); return; }
+    lines.push(q.id + ' ' + strip(q.question));
+    if (a.choice === 'custom') lines.push('Answer (own words): ' + a.custom.trim());
+    else lines.push('Answer: ' + a.choice + ' · ' + strip(optTitle(q, a.choice)));
+    if (q.sug) lines.push(differs(q, a) ? 'Differs from suggestion (' + q.sug + ' · ' + strip(optTitle(q, q.sug)) + ')' : 'As suggested');
+    if (openedLine(q.id)) lines.push(openedLine(q.id));
+    lines.push('');
+  });
+  if (open.length) {
+    lines.push('Unanswered:');
+    open.forEach(q => { lines.push('- ' + q.id + ' ' + strip(q.question)); if (openedLine(q.id)) lines.push(openedLine(q.id)); });
+    lines.push('');
+  }
+  return lines.join('\n').trim();
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+function copyAnswers() {
+  const text = buildText();
+  const done = () => { clearTimeout(copyTimer); copied = true; renderMain(); copyTimer = setTimeout(() => { copied = false; if (curId() === 'review') renderMain(); }, 2500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { fallbackCopy(text); done(); });
+  else { fallbackCopy(text); done(); }
+}
+
+// ---- views ------------------------------------------------------------
+function renderProgress() {
+  const S = stats();
+  document.getElementById('progress').innerHTML =
+    '<span class="count" aria-label="' + S.answered + ' of ' + S.total + ' answered">' + S.answered + '<span>/' + S.total + '</span></span>' +
+    '<span class="lbl">answered</span>' +
+    topRight(S);
+}
+
+function viewQuestion(q) {
+  const a = ans[q.id] || {};
+  const S = stats();
+  const first = S.vis[0].id === q.id;
+  const why = refs(q).filter(t => { const x = ans[t.q]; return isAnswered(x) && x.choice === t.k; });
+  const follow = why.map(t => '<button type="button" data-go="' + t.q + '" title="Go back to ' + t.q + '">← from ' + t.q + ' · ' + esc(optTitle(byId[t.q], t.k)) + '</button>').join('');
+  const opts = q.options.map((o, i) =>
+    '<button type="button" class="opt" role="radio" data-pick="' + o.key + '" aria-checked="' + (a.choice === o.key) + '">' +
+      '<span class="k">[' + (i + 1) + ']</span>' +
+      '<span class="body"><span class="title">' + esc(o.title) + '</span>' +
+      (o.text ? '<span class="desc">' + esc(o.text) + '</span>' : '') +
+      (o.key === q.sug ? '<span class="sug">// suggested: ' + esc(q.reason) + '</span>' : '') +
+      '</span></button>').join('');
+  return '<div class="stack">' +
+    '<div class="follow">' + follow + '</div>' +
+    '<h1' + (q.question.length > 280 ? ' class="long"' : '') + '>' + esc(q.question) + '</h1>' +
+    (first && DATA.facts ? '<p class="note"># ' + esc(DATA.facts) + '</p>' : '') +
+    '<div class="opts" role="radiogroup" aria-label="' + q.id + '">' + opts + '</div>' +
+    '<div class="own' + (a.choice === 'custom' ? ' sel' : '') + '"><span class="gt">&gt;</span>' +
+      '<textarea id="own" rows="3" placeholder="something else…" aria-label="Something else, in your own words">' + esc(a.custom || '') + '</textarea></div>' +
+    '</div>';
+}
+
+function viewReview() {
+  const S = stats();
+  const rows = S.vis.map(q => {
+    const a = ans[q.id], done = isAnswered(a);
+    const text = !done ? 'Not answered' : a.choice === 'custom' ? '“' + a.custom.trim() + '”' : a.choice + ' · ' + optTitle(q, a.choice);
+    return '<button type="button" class="row" data-go="' + q.id + '"><span class="id">[' + q.id + ']</span>' +
+      '<span class="body"><span class="ans' + (done ? '' : ' open') + '">' + esc(text) + '</span><span class="q">' + esc(q.question) + '</span></span>' +
+      '<span class="edit">edit</span></button>';
+  }).join('');
+  const left = S.total - S.answered;
+  return '<div class="stack"><h1>Review before handing back</h1>' +
+    '<div class="rows">' + rows + '</div>' +
+    (left ? '<p class="warn">// Still open: ' + left + ' question' + (left > 1 ? 's' : '') + ' unanswered. You can copy anyway; open items are marked.</p>' : '') +
+    '<button type="button" class="copy" data-act="copy"><span class="p">$</span><span>copy answers</span>' +
+      (copied ? '<span class="hint ok">✓ ' + S.answered + ' answers copied</span>'
+              : '<span class="caret" aria-hidden="true"></span><span class="hint">enter ↵</span>') +
+    '</button></div>';
+}
+
+function renderMain() {
+  const id = curId(), main = document.getElementById('main'), q = byId[id];
+  const bgOn = view === 'background' && q && q.bg;
+  main.classList.toggle('wide', !!bgOn);
+  main.innerHTML = id === 'review' ? viewReview() : bgOn ? viewBackground(q) : viewQuestion(q);
+}
+function renderFooter() {
+  const id = curId(), s = seq(), i = s.indexOf(id), f = document.getElementById('footer');
+  f.hidden = id === 'review';
+  if (f.hidden) return;
+  const q = byId[id];
+  const inBg = view === 'background' && q.bg;
+  const keys = inBg ? 'click a file to filter · Esc back' : '1–' + q.options.length + ' pick' + (q.sug ? ' · S suggestion' : '') + (q.bg ? ' · B background' : '') + ' · W own · Enter next';
+  f.firstChild.innerHTML =
+    '<button type="button" class="back" data-act="prev"' + (i === 0 ? ' disabled' : '') + '>← Back</button>' +
+    '<span class="keys">' + keys + '</span>' +
+    (inBg ? '<button type="button" class="next" data-bg="close">← Question</button>' : '<button type="button" class="next" data-act="next">' + (s[i + 1] === 'review' ? 'Review' : 'Next') + ' →</button>');
+}
+function syncSelection() {
+  const q = byId[curId()];
+  if (!q) return;
+  const a = ans[q.id] || {};
+  document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-checked', String(a.choice === b.dataset.pick)));
+  const own = document.querySelector('.own');
+  if (own) own.classList.toggle('sel', a.choice === 'custom');
+}
+function renderAll() {
+  cur = curId();
+  if (view === 'background' && !(byId[cur] && byId[cur].bg)) view = 'question';
+  renderProgress(); renderMain(); renderFooter();
+}
+
+__BG_VIEW__
+// ---- events -----------------------------------------------------------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-pick],[data-act]');
+  if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.pick) setAnswer({ choice: t.dataset.pick });
+  else if (t.dataset.act === 'next') step(1);
+  else if (t.dataset.act === 'prev') step(-1);
+  else if (t.dataset.act === 'copy') copyAnswers();
+});
+document.addEventListener('focusin', e => {
+  if (e.target.id === 'own' && (ans[curId()] || {}).choice !== 'custom') setAnswer({ choice: 'custom' });
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'own') setAnswer({ custom: e.target.value, choice: 'custom' });
+});
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'textarea' || tag === 'input') {
+    if (e.key === 'Escape') e.target.blur();
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); step(1); }
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const id = curId(), q = byId[id], k = e.key.toLowerCase();
+  if (view === 'background') {
+    if (e.key === 'Escape' && tipEsc()) { e.preventDefault(); return; }
+    if (e.key !== 'Escape' && e.target.closest && e.target.closest('.tw')) return;
+    if (e.key === 'Escape' || k === 'b' || e.key === 'Backspace' || (e.key === 'Enter' && tag !== 'button')) { e.preventDefault(); closeBg(); }
+    return;
+  }
+  if (q) {
+    if (k === 'b' && q.bg) { e.preventDefault(); return openBg(); }
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= q.options.length) return setAnswer({ choice: q.options[n - 1].key });
+    if (k === 'w') { e.preventDefault(); const ta = document.getElementById('own'); if (ta) ta.focus(); return; }
+    if (k === 's' && q.sug) return setAnswer({ choice: q.sug });
+    if (e.key === 'Enter' && tag !== 'button') return step(1);
+  }
+  if (e.key === 'Enter' && tag !== 'button' && id === 'review') return copyAnswers();
+  if (e.key === 'ArrowRight' || k === 'j') step(1);
+  if (e.key === 'ArrowLeft' || k === 'k') step(-1);
+});
+
+document.getElementById('plan-name').textContent = strip(DATA.title);
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "condition": "always",
+      "question": "A folded group can be dragged too. What does dragging a folded group change in the file?",
+      "options": [
+        {
+          "title": "The container",
+          "text": "Move the container."
+        },
+        {
+          "title": "A new field",
+          "text": "Store a separate position."
+        }
+      ],
+      "background": {
+        "terms": [
+          {
+            "term": "folded group",
+            "short": "A group collapsed into one small box. The box is built from the group's container each time and is not stored.",
+            "definition": "A group of boxes in the diagram can be collapsed into a single box. In the file the group is a \"container\" with its own x, y, width and height.\n\nThat small box is not stored anywhere. It is built each time from the container.",
+            "example": "Example: the group \"fraud\" is a container at x 590, y 390, width 360, height 90."
+          },
+          {
+            "term": "group",
+            "short": "Boxes drawn inside a larger box.",
+            "definition": "Boxes drawn inside a larger box. Longer text.",
+            "example": "Example: fraud."
+          },
+          {
+            "term": "Esc",
+            "short": "The Escape key.",
+            "definition": "The Escape key."
+          },
+          {
+            "term": "saved",
+            "short": "Written to the file on the server.",
+            "definition": "Written to the file on the server. It survives a reload.",
+            "example": "Example: after Done."
+          },
+          {
+            "term": "dragged too",
+            "match": "dragged too",
+            "short": "Moved with the pointer, like any top-level box.",
+            "definition": "Moved with the pointer, like any top-level box. The move starts after 4px."
+          },
+          {
+            "term": "File",
+            "short": "The diagram's JSON file on the server.",
+            "definition": "The diagram's JSON file on the server."
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q2",
+      "condition": "always",
+      "question": "Should the pill say Editing?",
+      "options": [],
+      "background": {
+        "why": "The pill tells the user that dragging is on."
+      }
+    }
+  ]
+}
