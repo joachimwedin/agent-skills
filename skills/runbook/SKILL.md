@@ -9,7 +9,7 @@ Turn a plan into a runbook: a page where every step is a card a person can tick 
 2. **Write the runbook JSON.** Write the plan's steps as `TITLE`, `LEAD` and `PLAN` in the format below, following every writing rule. Save it beside the plan as `<plan name>-runbook.json`, unless the user names another place (in the vault, the project's `artifacts/` folder).
 3. **Build.** Run `python3 -I <this skill's folder>/build.py <runbook.json>`. It lists every format problem and writes nothing until they are fixed. Fix the JSON and rebuild. Read each `warning:` line and fix it unless the plan really calls for it. Done when the build prints the page path (the JSON's name with `.html`; pass a second path to put it elsewhere).
 4. **Check in a browser.** Run `PLAYWRIGHT=<path to playwright-core> node <this skill's folder>/check.mjs <page.html> <runbook.json>`. Look for `playwright-core` in a nearby `node_modules`. It opens the page, checks the index and its Agent/Human counts, ticks one section, reloads, and resizes to 390px. Done when every line says `PASS`. Without playwright-core, tell the user it was not run and give them those checks to do by hand.
-5. **Hand over.** Give the page path, the number of sections and steps, and the Agent/Human split. List every placeholder you used (such as `<repo-name>`) and every step you added that the plan does not state (a sign-in, a decision), so the user can confirm them.
+5. **Hand over.** Give the page path, the number of sections and steps, and the Agent/Human split. List every `human` step with the reason an agent can't do it. List every placeholder you used (such as `<repo-name>`) and every step you added that the plan does not state (a sign-in, a decision), so the user can confirm them.
 
 ## Format
 
@@ -33,7 +33,7 @@ Every field is required except `c`. Text in backticks shows as inline code.
 
 ```json
 {"TITLE": "React repo setup",
- "LEAD": "Steps that take an empty folder to a deployed app. The agent runs commands; a human decides and checks by eye.",
+ "LEAD": "Steps that take an empty folder to a deployed app. Agents do the work and the checks; a human signs in and approves.",
  "PLAN": [{"n": "Scaffold", "steps": [
    {"t": "Install dependencies", "w": "agent", "do": "Install packages and create the lockfile.",
     "c": ["cd lumen-web", "pnpm install"], "ex": "`pnpm-lock.yaml` exists and the install ends without `ERR_`.",
@@ -47,13 +47,19 @@ Every field is required except `c`. Text in backticks shows as inline code.
 - Sections follow the plan's phases. Split a phase with more than 8 steps.
 - One step is one action with one check. Two outcomes to verify make two steps.
 - Titles are imperative and specific: "Add the CI workflow", not "CI".
-- A step is `human` when it needs a decision, a sign-in or account access, money, or a check by eye in a browser or dashboard. Everything done in a terminal or editor is `agent`. After agent work that sets conventions for a team, add a human review step.
+- Aim for high autonomy: every step is `agent` unless an agent can't do it. A step is `human` only when it needs:
+  - the person's own login or rights the agent doesn't hold (an org owner action, a host machine outside the agent's reach, a mailbox);
+  - money, or accepting terms on the person's behalf;
+  - a decision that is the person's to make.
+- An agent prepares every human decision: put an agent step first that drafts the options with a recommendation, so the human step is to approve or pick. That approval replaces a review afterwards.
+- Checks are agent steps: an agent opens pages with a browser tool, compares screenshots and reads dashboards through their APIs.
+- Keep each human step as small as possible: split the part only a person can do from the rest, and give the rest to an agent.
 - Do: one or two sentences, with files and settings in backticks.
 - Commands: exact, copy-pasteable, in run order, one per array entry. When the plan gives no value, use an obvious placeholder like `<repo-name>` and say so in Do. Leave `c` out when nothing runs.
 - Expect: something the person can observe: output text, a file, a green check, a page that loads.
 - If not: the single most likely failure and its fix, or who to ask.
 - Plain English, short sentences, no emoji.
-- Stay within the plan: every step comes from something it states or implies. Add a missing prerequisite (an account, a decision) as a human step.
+- Stay within the plan: every step comes from something it states or implies. Add a missing prerequisite (an account, a decision) as a step, `human` only by the rules above.
 
 ## Files
 

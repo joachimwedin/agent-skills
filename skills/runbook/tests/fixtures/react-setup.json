@@ -1,6 +1,6 @@
 {
  "TITLE": "React repo setup",
- "LEAD": "Steps that take an empty folder to a deployed Vite + React + TypeScript app. The agent runs commands and writes code; a human decides, signs in and checks by eye.",
+ "LEAD": "Steps that take an empty folder to a deployed Vite + React + TypeScript app. Agents run commands, write code and check the result; a human signs in and approves.",
  "PLAN": [
   {
    "n": "Prerequisites",
@@ -58,10 +58,10 @@
     },
     {
      "t": "Check the page in a browser",
-     "w": "human",
-     "do": "Open localhost:5173 and click the counter.",
+     "w": "agent",
+     "do": "Open localhost:5173 with a browser tool and click the counter.",
      "ex": "Vite and React logos render and the count goes up on click.",
-     "no": "Read the terminal and browser console for errors, then hard-refresh."
+     "no": "Read the terminal and browser console for errors, then reload."
     }
    ]
   },
@@ -88,11 +88,18 @@
      "no": "Fix each rule violation. Don't disable whole rules to get green."
     },
     {
-     "t": "Review the lint rules",
+     "t": "Propose lint rule changes",
+     "w": "agent",
+     "do": "Read `eslint.config.js` and write a short list of rule changes, with a recommendation for each.",
+     "ex": "A list of proposed changes, each with its reason.",
+     "no": "If nothing needs changing, say so and skip the approval."
+    },
+    {
+     "t": "Approve the lint rules",
      "w": "human",
-     "do": "Read `eslint.config.js` and decide what the team wants.",
+     "do": "Read the agent's proposed changes to `eslint.config.js` and approve them or pick from the options.",
      "ex": "Rules agreed, nothing surprising switched on or off.",
-     "no": "List the changes and hand them back to the agent to apply."
+     "no": "Hand back what you want changed; the agent revises the proposal."
     }
    ]
   },
@@ -121,9 +128,9 @@
     },
     {
      "t": "Smoke-test production",
-     "w": "human",
-     "do": "Open the production URL and click through every route.",
-     "ex": "All routes load, no errors in the console.",
+     "w": "agent",
+     "do": "Open the production URL with a browser tool and visit every route.",
+     "ex": "All routes load, with no errors in the console.",
      "no": "Roll back to the previous deployment and open an issue."
     }
    ]
