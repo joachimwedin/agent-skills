@@ -42,9 +42,9 @@ def check(data):
     for i, sec in enumerate(plan, 1):
         where = f"section {i}"
         if not isinstance(sec, dict):
-            problems.append(f"{where}: must be an object with n and steps")
+            problems.append(f"{where}: must be an object with n, s and steps")
             continue
-        extra = set(sec) - {"n", "steps"}
+        extra = set(sec) - {"n", "s", "steps"}
         if extra:
             problems.append(f"{where}: unknown keys: {', '.join(sorted(extra))}")
         name = sec.get("n")
@@ -54,6 +54,9 @@ def check(data):
                 problems.append(f"{where}: the name starts with a number; numbers are generated")
             if len(name.split()) > 3:
                 warnings.append(f"{where}: the name has more than 3 words")
+        summary = sec.get("s")
+        if text(summary, f"{where} s", problems, warnings) and len(summary) > 100:
+            warnings.append(f"{where} s: the summary is {len(summary)} characters; aim for under 100")
         steps = sec.get("steps")
         if not isinstance(steps, list) or not steps:
             problems.append(f"{where}: steps must be a non-empty list")

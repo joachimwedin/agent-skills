@@ -83,6 +83,11 @@ class Rejects(unittest.TestCase):
         data["PLAN"][0]["steps"] = [copy.deepcopy(FIXTURE["PLAN"][0]["steps"][0]) for _ in range(9)]
         self.assertRejected(data, "split it into sections of at most 8")
 
+    def test_given_a_section_without_a_summary_then_it_is_rejected(self):
+        data = copy.deepcopy(FIXTURE)
+        del data["PLAN"][0]["s"]
+        self.assertRejected(data, "s: must be a non-empty string")
+
     def test_given_an_unknown_key_then_it_is_rejected(self):
         self.assertRejected(with_step(id="1.1"), "unknown keys: id")
 

@@ -4,6 +4,7 @@
  "PLAN": [
   {
    "n": "Prerequisites",
+   "s": "The tools in place and the project's name and owner agreed.",
    "steps": [
     {
      "t": "Check Node and pnpm",
@@ -28,6 +29,7 @@
   },
   {
    "n": "Scaffold",
+   "s": "A running app on your machine, from an empty folder.",
    "steps": [
     {
      "t": "Generate the app",
@@ -67,6 +69,7 @@
   },
   {
    "n": "Code quality",
+   "s": "Formatting and lint rules the team agrees on, passing.",
    "steps": [
     {
      "t": "Add Prettier",
@@ -105,6 +108,7 @@
   },
   {
    "n": "Ship",
+   "s": "The app on GitHub with green CI, live in production.",
    "steps": [
     {
      "t": "Create the GitHub repo",

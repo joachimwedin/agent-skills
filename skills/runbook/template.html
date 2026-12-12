@@ -65,11 +65,6 @@ h1{font:600 clamp(30px,5vw,44px)/1.08 var(--m);margin:0}
 .gst{font:500 14px var(--f);color:var(--mute)}
 .gh.full .gst{color:var(--ok);font-weight:700}
 .gh.just .gst{animation:pop .45s ease-out}
-.gfold{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 8px 0 12px;border:0;border-radius:var(--rs);background:none;color:var(--mute);font:600 13px var(--f)}
-.gfold:hover{color:var(--ink);background:var(--soft)}
-.gfold svg{width:16px;height:16px;transition:transform .2s}
-.gfold[aria-expanded=true] svg{transform:rotate(90deg)}
-.grp.folded .gcards{height:0;overflow:hidden;visibility:hidden}
 
 /* ===== Step card ===== */
 .cd{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
@@ -121,6 +116,11 @@ h1{font:600 clamp(30px,5vw,44px)/1.08 var(--m);margin:0}
   .hd{flex-wrap:wrap;row-gap:4px}
   .xr{grid-template-columns:calc(var(--dg,2) * 9px) minmax(0,1fr) auto 32px}
 }
+.xr.s{align-items:start;padding:8px}
+.xr.s .xn,.xr.s .xc,.xr.s .xf{margin-top:1px}
+.xtw{min-width:0;display:flex;flex-direction:column;gap:2px}
+.xs{font-size:13px;line-height:1.4;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs{margin:-6px 0 14px;color:var(--mute);font-size:15px;max-width:62ch}
 </style>
 </head>
 <body>
@@ -155,7 +155,6 @@ PLAN.forEach((g,i)=>g.steps.forEach((s,j)=>{s.id=(i+1)+"."+(j+1);s.g=i}));
 const STEPS = PLAN.flatMap(g=>g.steps);
 let done; try{done=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){done=new Set()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
-const shown=new Set();            // finished sections the user re-opened
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -174,18 +173,17 @@ const gstat=i=>{const S=PLAN[i].steps,d=S.filter(s=>done.has(s.id)).length;retur
 /* ---------- markup ---------- */
 const cmd=s=>{if(!s.c)return"";const cs=[].concat(s.c),many=cs.length>1;
  return`<div class="cm"><pre>${cs.map(c=>`<span class="ln">${esc(c)}</span>`).join("\n")}</pre><button class="cp" type="button" data-c="${esc(cs.join("\n"))}" aria-label="Copy ${many?"all "+cs.length+" commands":"command"}">${IC.copy}${IC.check}</button></div>`};
-const card=s=>`<article class="cd" id="c${s.id}" data-id="${s.id}">
+const card=s=>`<article class="cd shut" id="c${s.id}" data-id="${s.id}">
  <div class="hd"><input type="checkbox" class="ck" id="k${s.id}" data-id="${s.id}" aria-label="${s.id} done"><span class="id">${s.id}</span><span class="ttl">${esc(s.t)}</span><span class="who ${s.w}" title="${WHO[s.w]} step">${IC[s.w]}<span class="sr">${WHO[s.w]}</span></span></div>
  <div class="bd"><div class="sx do"><h4>Do</h4><p>${rich(s.do)}</p>${cmd(s)}</div><div class="sx ex"><h4>Expect</h4><p>${rich(s.ex)}</p></div><div class="sx no"><h4>If not</h4><p>${rich(s.no)}</p></div></div></article>`;
 
 const app=document.getElementById("app");
 app.innerHTML=`<div class="pg"><div class="w pgr" id="top" title="Back to top"><span class="bar"><i id="bar"></i></span><span class="cnt" id="cnt"></span></div></div>
 <section class="w intro"><h1>${esc(TITLE)}</h1><p class="lead">${esc(LEAD)}</p><nav class="ix" aria-label="Sections" style="--dg:${String(PLAN.length).length}"><div class="ixc" id="ix"></div></nav></section>
-<div class="w list">${PLAN.map((g,i)=>`<section class="grp" id="g${i}"><h2 class="gh" id="h${i}"></h2><div class="gcards">${g.steps.map(card).join("")}</div></section>`).join("")}</div>`;
+<div class="w list">${PLAN.map((g,i)=>`<section class="grp" id="g${i}"><h2 class="gh" id="h${i}"></h2>${g.s?`<p class="gs">${rich(g.s)}</p>`:""}<div class="gcards">${g.steps.map(card).join("")}</div></section>`).join("")}</div>`;
 document.title=TITLE;
 
 /* ---------- refresh everything from state ---------- */
-const HOLD=new Set();   // sections mid-fold
 function refresh(){
  const d=STEPS.filter(s=>done.has(s.id)).length;
  document.getElementById("bar").style.width=d/STEPS.length*100+"%";
@@ -194,21 +192,11 @@ function refresh(){
  PLAN.forEach((g,i)=>{
   const st=gstat(i),h=document.getElementById("h"+i),j=h.classList.contains("just");
   h.className="gh"+(st.full?" full":"")+(j?" just":"");
-  h.innerHTML=`<span><span class="gno">${i+1}.</span> ${esc(g.n)}</span><span class="gst">${st.full?"Complete":st.d+" of "+st.n+" done"}</span>${st.full?`<button class="gfold" type="button" data-fold="${i}" aria-expanded="${shown.has(i)}">${shown.has(i)?"Hide":"Show"} ${st.n} steps${IC.chev}</button>`:""}`;
-  document.getElementById("g"+i).classList.toggle("folded",st.full&&!shown.has(i)&&!HOLD.has(i));
+  h.innerHTML=`<span><span class="gno">${i+1}.</span> ${esc(g.n)}</span><span class="gst">${st.full?"Complete":st.d+" of "+st.n+" done"}</span>`;
  });
  document.getElementById("ix").innerHTML=PLAN.map((g,i)=>{const st=gstat(i),a=g.steps.filter(s=>s.w==="agent").length,hu=st.n-a;
-  return`<a href="#g${i}" data-goto="${i}" class="xr${st.full?" full":""}" title="${esc(gname(i))}: ${a} agent, ${hu} human"><span class="xn">${i+1}</span><span class="xt">${esc(g.n)}</span><span class="xc"><span class="a${a?"":" z"}">${IC.agent}${a}</span><span class="h${hu?"":" z"}">${IC.human}${hu}</span></span><span class="xf">${st.full?"✓":st.d+"/"+st.n}</span></a>`}).join("");
+  return`<a href="#g${i}" data-goto="${i}" class="xr${st.full?" full":""}${g.s?" s":""}" title="${esc(gname(i))}: ${a} agent, ${hu} human"><span class="xn">${i+1}</span><span class="xtw"><span class="xt">${esc(g.n)}</span>${g.s?`<span class="xs">${esc(g.s)}</span>`:""}</span><span class="xc"><span class="a${a?"":" z"}">${IC.agent}${a}</span><span class="h${hu?"":" z"}">${IC.human}${hu}</span></span><span class="xf">${st.full?"✓":st.d+"/"+st.n}</span></a>`}).join("");
  const p=document.querySelector(".pg");document.documentElement.style.scrollPaddingTop=Math.ceil(p.getBoundingClientRect().height+12)+"px";
-}
-
-/* ---------- section finished: fold right away ---------- */
-function foldSection(i){
- const gr=document.getElementById("g"+i),gc=gr.querySelector(".gcards");
- if(RM){HOLD.delete(i);refresh();return}
- const h=gc.offsetHeight;gc.style.overflow="hidden";
- const a=gc.animate([{height:h+"px",opacity:1},{height:"0px",opacity:0}],{duration:380,easing:"cubic-bezier(.4,0,.2,1)"});
- a.onfinish=()=>{gc.style.overflow="";HOLD.delete(i);refresh()};
 }
 
 /* ---------- events ---------- */
@@ -216,18 +204,16 @@ app.addEventListener("change",e=>{
  const c=e.target;if(!c.classList.contains("ck"))return;
  const s=STEPS.find(x=>x.id===c.dataset.id),cd=c.closest(".cd");
  const wasFull=gstat(s.g).full;
- if(c.checked){done.add(s.id)}else{done.delete(s.id);if(!cd.classList.contains("open"))cd.classList.add("shut");cd.classList.remove("open");shown.delete(s.g)}
+ if(c.checked){done.add(s.id)}else{done.delete(s.id);if(!cd.classList.contains("open"))cd.classList.add("shut");cd.classList.remove("open")}
  save();
  const nowFull=gstat(s.g).full;
- if(nowFull&&!wasFull){HOLD.add(s.g);refresh();const h=document.getElementById("h"+s.g);h.classList.add("just");setTimeout(()=>h.classList.remove("just"),500);foldSection(s.g)}
+ if(nowFull&&!wasFull){refresh();const h=document.getElementById("h"+s.g);h.classList.add("just");setTimeout(()=>h.classList.remove("just"),500)}
  else refresh();
  if(c.checked){cd.classList.remove("open","shut","just");void cd.offsetWidth;cd.classList.add("just");setTimeout(()=>cd.classList.remove("just"),700)}
 });
 app.addEventListener("click",e=>{
  const cp=e.target.closest(".cp");
  if(cp){navigator.clipboard.writeText(cp.dataset.c).then(()=>{cp.classList.add("done");clearTimeout(cp._t);cp._t=setTimeout(()=>cp.classList.remove("done"),1400)},()=>{});return}
- const fb=e.target.closest("[data-fold]");
- if(fb){const i=+fb.dataset.fold;shown.has(i)?shown.delete(i):shown.add(i);refresh();return}
  const go=e.target.closest("[data-goto]");
  if(go){e.preventDefault();const g=document.getElementById("g"+go.dataset.goto);g.scrollIntoView({block:"start"});return}
  if(e.target.closest("#top")){scrollTo({top:0,behavior:RM?"auto":"smooth"});return}

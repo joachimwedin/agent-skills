@@ -38,12 +38,16 @@ const countsRight = data.PLAN.every((s, i) => rows[i]
   && rows[i].agent === s.steps.filter(x => x.w === 'agent').length
   && rows[i].human === s.steps.filter(x => x.w === 'human').length);
 ok('index Agent/Human counts', countsRight, JSON.stringify(rows));
+ok('steps start closed', await pg.$$eval('.cd .bd', bs => bs.every(b => b.offsetHeight === 0)), 'an open step on load');
+const sums = await pg.$$eval('#ix .xr .xs', xs => xs.map(x => x.textContent));
+ok('index shows every summary', sums.length === data.PLAN.length && sums.every((s, i) => s === data.PLAN[i].s), JSON.stringify(sums));
 ok('header starts at 0', (await pg.textContent('#cnt')) === `0 of ${total} steps`, await pg.textContent('#cnt'));
 
 const n = data.PLAN[0].steps.length;
 for (let j = 1; j <= n; j++) await pg.click(`#k1\\.${j}`);
 await pg.waitForTimeout(600);
-ok('finished section folds', await pg.$eval('#g0', g => g.classList.contains('folded')), 'section 1 not folded');
+ok('finished section stays in place', await pg.$$eval('#g0 .cd', cs => cs.every(c => c.offsetHeight > 0)), 'a card of section 1 is hidden');
+ok('heading says Complete', (await pg.textContent('#h0 .gst')) === 'Complete', await pg.textContent('#h0 .gst'));
 ok('index shows ✓', (await pg.textContent('#ix .xr .xf')) === '✓', await pg.textContent('#ix .xr .xf'));
 ok('header count rises', (await pg.textContent('#cnt')) === `${n} of ${total} steps`, await pg.textContent('#cnt'));
 
