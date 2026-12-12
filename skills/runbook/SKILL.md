@@ -49,6 +49,7 @@ Every field is required except `c`. Steps start closed, showing only their title
 - Summaries say what the section achieves, not which steps it has: "A running app on your machine", not "Install, start and check".
 - One step is one action with one check. Two outcomes to verify make two steps.
 - Titles are imperative and specific: "Add the CI workflow", not "CI".
+- Each step stands alone: someone who has read only this page can act on it. Name files by their path, explain any term from the plan or its discussion where it first appears, and when a step's reason isn't obvious, give it in one clause ("a small first test of X before Y").
 - Aim for high autonomy: every step is `agent` unless an agent can't do it. A step is `human` only when it needs:
   - the person's own login or rights the agent doesn't hold (an org owner action, a host machine outside the agent's reach, a mailbox);
   - money, or accepting terms on the person's behalf;
