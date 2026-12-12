@@ -1,0 +1,132 @@
+{
+ "TITLE": "React repo setup",
+ "LEAD": "Steps that take an empty folder to a deployed Vite + React + TypeScript app. The agent runs commands and writes code; a human decides, signs in and checks by eye.",
+ "PLAN": [
+  {
+   "n": "Prerequisites",
+   "steps": [
+    {
+     "t": "Check Node and pnpm",
+     "w": "agent",
+     "do": "Verify the toolchain and enable Corepack.",
+     "c": [
+      "node -v",
+      "corepack enable",
+      "pnpm -v"
+     ],
+     "ex": "Node `v20` or newer, and a pnpm version number.",
+     "no": "Install Node 20 LTS with `nvm install 20 && nvm use 20`, then run the check again."
+    },
+    {
+     "t": "Choose project name and GitHub owner",
+     "w": "human",
+     "do": "Decide the repo name and which org or account owns it.",
+     "ex": "Name `lumen-web` agreed, and you can create repos in the org.",
+     "no": "Ask an org admin for repo access, or start under your own account and transfer later."
+    }
+   ]
+  },
+  {
+   "n": "Scaffold",
+   "steps": [
+    {
+     "t": "Generate the app",
+     "w": "agent",
+     "do": "Create the project from the React + TypeScript template.",
+     "c": "pnpm create vite@latest lumen-web --template react-ts",
+     "ex": "A `lumen-web/` folder with `src/`, `index.html` and `package.json`.",
+     "no": "If the folder already exists, pick another name. On network errors, retry or check proxy settings."
+    },
+    {
+     "t": "Install dependencies",
+     "w": "agent",
+     "do": "Install packages and create the lockfile.",
+     "c": [
+      "cd lumen-web",
+      "pnpm install"
+     ],
+     "ex": "`pnpm-lock.yaml` exists and the install ends without `ERR_`.",
+     "no": "Delete `node_modules` and run `pnpm install --force`."
+    },
+    {
+     "t": "Start the dev server",
+     "w": "agent",
+     "do": "Run the app locally.",
+     "c": "pnpm dev",
+     "ex": "Terminal shows `Local: http://localhost:5173/`.",
+     "no": "Port in use: run `pnpm dev --port 5174`."
+    },
+    {
+     "t": "Check the page in a browser",
+     "w": "human",
+     "do": "Open localhost:5173 and click the counter.",
+     "ex": "Vite and React logos render and the count goes up on click.",
+     "no": "Read the terminal and browser console for errors, then hard-refresh."
+    }
+   ]
+  },
+  {
+   "n": "Code quality",
+   "steps": [
+    {
+     "t": "Add Prettier",
+     "w": "agent",
+     "do": "Install Prettier and format the repo once.",
+     "c": [
+      "pnpm add -D prettier eslint-config-prettier",
+      "pnpm exec prettier --write ."
+     ],
+     "ex": "Files are rewritten and the command exits 0.",
+     "no": "Add `dist` and `pnpm-lock.yaml` to `.prettierignore` and run it again."
+    },
+    {
+     "t": "Run the linter",
+     "w": "agent",
+     "do": "Lint the whole project.",
+     "c": "pnpm lint",
+     "ex": "`0 problems`.",
+     "no": "Fix each rule violation. Don't disable whole rules to get green."
+    },
+    {
+     "t": "Review the lint rules",
+     "w": "human",
+     "do": "Read `eslint.config.js` and decide what the team wants.",
+     "ex": "Rules agreed, nothing surprising switched on or off.",
+     "no": "List the changes and hand them back to the agent to apply."
+    }
+   ]
+  },
+  {
+   "n": "Ship",
+   "steps": [
+    {
+     "t": "Create the GitHub repo",
+     "w": "human",
+     "do": "Create the repo and push main. This needs your GitHub login.",
+     "c": "gh repo create lumen/lumen-web --private --source=. --push",
+     "ex": "A repo URL is printed and main is on GitHub.",
+     "no": "Run `gh auth login` first, then try again."
+    },
+    {
+     "t": "Add the CI workflow",
+     "w": "agent",
+     "do": "Write `.github/workflows/ci.yml` with install, lint, test and build jobs, then push.",
+     "c": [
+      "git add .github/workflows/ci.yml",
+      "git commit -m \"ci: add workflow\"",
+      "git push"
+     ],
+     "ex": "A green check on the latest commit in the Actions tab.",
+     "no": "Open the failing job log and paste it back to the agent."
+    },
+    {
+     "t": "Smoke-test production",
+     "w": "human",
+     "do": "Open the production URL and click through every route.",
+     "ex": "All routes load, no errors in the console.",
+     "no": "Roll back to the previous deployment and open an issue."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+---
+name: runbook
+description: Turn a plan into a runbook page — one self-contained HTML checklist of numbered sections with Human/Agent step cards (Do, Expect, If not) that a person ticks off. Use when the user wants a plan as a runbook or checklist page.
+---
+
+Turn a plan into a runbook: a page where every step is a card a person can tick off, marked as done by a Human or an Agent. The design is finished and lives in `template.html`; you write only the content.
+
+1. **Read the plan.** Use the path the user gave. Read all of it: phases, steps, commands, decisions and open questions.
+2. **Write the runbook JSON.** Write the plan's steps as `TITLE`, `LEAD` and `PLAN` in the format below, following every writing rule. Save it beside the plan as `<plan name>-runbook.json`, unless the user names another place (in the vault, the project's `artifacts/` folder).
+3. **Build.** Run `python3 -I <this skill's folder>/build.py <runbook.json>`. It lists every format problem and writes nothing until they are fixed. Fix the JSON and rebuild. Read each `warning:` line and fix it unless the plan really calls for it. Done when the build prints the page path (the JSON's name with `.html`; pass a second path to put it elsewhere).
+4. **Check in a browser.** Run `PLAYWRIGHT=<path to playwright-core> node <this skill's folder>/check.mjs <page.html> <runbook.json>`. Look for `playwright-core` in a nearby `node_modules`. It opens the page, checks the index and its Agent/Human counts, ticks one section, reloads, and resizes to 390px. Done when every line says `PASS`. Without playwright-core, tell the user it was not run and give them those checks to do by hand.
+5. **Hand over.** Give the page path, the number of sections and steps, and the Agent/Human split. List every placeholder you used (such as `<repo-name>`) and every step you added that the plan does not state (a sign-in, a decision), so the user can confirm them.
+
+## Format
+
+One JSON object. Never write ids, numbers or HTML: the page numbers sections and steps itself (2.3) and escapes all text.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `TITLE` | string | Page title; names the outcome, e.g. "React repo setup". |
+| `LEAD` | string | One or two sentences: where the plan starts and ends, and how work splits between agent and human. |
+| `PLAN` | array | The sections, in order. |
+| `n` | string | Section name, a short noun of 1–3 words. |
+| `steps` | array | The section's steps in order, 1–8 of them. |
+| `t` | string | Step title, imperative, under 50 characters. |
+| `w` | `"agent"` or `"human"` | Who does the step. |
+| `do` | string | One or two sentences on what to do. |
+| `c` | string or array of strings | Optional. Commands: a string is one command; an array is several lines in one box, copied together. |
+| `ex` | string | Expect: what success looks like. |
+| `no` | string | If not: the most likely failure and its fix. |
+
+Every field is required except `c`. Text in backticks shows as inline code.
+
+```json
+{"TITLE": "React repo setup",
+ "LEAD": "Steps that take an empty folder to a deployed app. The agent runs commands; a human decides and checks by eye.",
+ "PLAN": [{"n": "Scaffold", "steps": [
+   {"t": "Install dependencies", "w": "agent", "do": "Install packages and create the lockfile.",
+    "c": ["cd lumen-web", "pnpm install"], "ex": "`pnpm-lock.yaml` exists and the install ends without `ERR_`.",
+    "no": "Delete `node_modules` and run `pnpm install --force`."}]}]}
+```
+
+`tests/fixtures/react-setup.json` is a full example.
+
+## Writing rules
+
+- Sections follow the plan's phases. Split a phase with more than 8 steps.
+- One step is one action with one check. Two outcomes to verify make two steps.
+- Titles are imperative and specific: "Add the CI workflow", not "CI".
+- A step is `human` when it needs a decision, a sign-in or account access, money, or a check by eye in a browser or dashboard. Everything done in a terminal or editor is `agent`. After agent work that sets conventions for a team, add a human review step.
+- Do: one or two sentences, with files and settings in backticks.
+- Commands: exact, copy-pasteable, in run order, one per array entry. When the plan gives no value, use an obvious placeholder like `<repo-name>` and say so in Do. Leave `c` out when nothing runs.
+- Expect: something the person can observe: output text, a file, a green check, a page that loads.
+- If not: the single most likely failure and its fix, or who to ask.
+- Plain English, short sentences, no emoji.
+- Stay within the plan: every step comes from something it states or implies. Add a missing prerequisite (an account, a decision) as a human step.
+
+## Files
+
+`template.html` is the finished page with sample data; `build.py` replaces the block between its `DATA` markers and the `<title>`. Keep the template's markup, CSS and script as they are. Tests: `python3 -I tests/test_build.py`.
